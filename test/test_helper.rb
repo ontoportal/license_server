@@ -2,6 +2,15 @@ ENV['RAILS_ENV'] ||= 'test'
 require File.expand_path('../../config/environment', __FILE__)
 require 'rails/test_help'
 
+# On a server these come from config/license_server_config_<env>.rb, which is
+# not in Git and which the test environment does not load. Fake values only.
+$ADMIN_EMAIL = 'admin@example.org'
+$SUPPORT_EMAIL = 'support@example.org'
+$EMAIL_SENDER = 'noreply@example.org'
+$BP_REST_URL = 'https://data.portal.example.org'
+ActionMailer::Base.default_url_options = { host: 'license.example.org', protocol: 'https' }
+ActionMailer::Base.default_options = { from: $EMAIL_SENDER }
+
 class ActiveSupport::TestCase
   # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
   fixtures :all
