@@ -1,0 +1,74 @@
+# Run the test suite on every pull request and on master.
+# Same stack as production for now: Ruby from .ruby-version (2.7.8), MySQL 8.
+# config/database.yml and config/secrets.yml are not in Git: the job writes
+# throwaway ones. No real key, configuration or data is used.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # The Ruby 2.7.8 image is Debian bullseye; update the image with .ruby-version.
+    container: ruby:2.7.8
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test
+        options: >-
+          --health-cmd "mysqladmin ping -ptest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      RAILS_ENV: test
+      BUNDLE_PATH: vendor/bundle
+      BUNDLE_WITHOUT: "deployment:development"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: |
+          # bullseye is archived: point apt at archive.debian.org
+          sed -i -e s/deb.debian.org/archive.debian.org/g -e /bullseye-updates/d /etc/apt/sources.list
+          apt-get update -qq
+          # nodejs: JavaScript runtime required by execjs (uglifier, coffee-rails)
+          apt-get install -y -qq nodejs default-libmysqlclient-dev > /dev/null
+
+      - name: Cache gems
+        uses: actions/cache@v4
+        with:
+          path: vendor/bundle
+          key: gems-${{ hashFiles('.ruby-version', 'Gemfile.lock') }}
+
+      - name: Install gems
+        run: |
+          gem install bundler -v "$(tail -1 Gemfile.lock | tr -d ' ')" --conservative
+          bundle install --jobs 4
+
+      - name: Write test configuration
+        run: |
+          cat > config/database.yml <<YML
+          test:
+            adapter: mysql2
+            encoding: utf8
+            host: mysql
+            username: root
+            password: test
+            database: license_server_test
+          YML
+          printf 'test:\n  secret_key_base: %s\n' "$(ruby -rsecurerandom -e 'puts SecureRandom.hex(64)')" > config/secrets.yml
+
+      - name: Create test database
+        run: bundle exec rails db:create db:schema:load
+
+      - name: Run tests
+        run: bundle exec rails test
