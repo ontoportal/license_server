@@ -7,12 +7,12 @@ end
 
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 5.1.7'
+gem 'rails', '~> 5.2.8'
 # Use mysql as the database for Active Record
 
-# pinning farday to v1 to make it compatible with ncbo/ontologies_api_ruby_client v2.0.0
-# remove this pin after updating rails to 5.2 and ontologies_api_ruby_client v2.0.2+
-gem 'faraday', '~> 1.10' # pinning to v1 to make it compatible with ncbo/ontologies_api_ruby_client v2.0.0?
+# ontologies_api_client up to v2.2.x uses Faraday 1 (faraday.adapter :excon
+# without the faraday-excon gem): keep this pin until the client moves to Faraday 2
+gem 'faraday', '~> 1.10'
 
 gem 'mysql2', '>= 0.3.18', '< 0.6.0'
 # gem "mysql2", "~> 0.4.0"
@@ -53,7 +53,9 @@ gem 'jbuilder', '~> 2.5'
 # Use ActiveModel has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 
-gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.0.0'
+# Each client version requires one Rails version (activesupport):
+# v2.0.2 -> 5.2, v2.0.3 -> 6.0, v2.2.0 -> 6.1, v2.5.x -> 7.0, v2.7.x -> 7.2, v2.9.x -> 8.0
+gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.0.2'
 
 
 group :development, :test do
