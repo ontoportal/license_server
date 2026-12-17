@@ -1,9 +1,10 @@
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# Two of the purposes from db/seeds.rb.
 
-one:
-  name: MyString
-  order: 1
+research_individual:
+  name: Non-Profit Research - Individual
+  sort_order: 1
 
-two:
-  name: MyString
-  order: 1
+education:
+  name: Education
+  sort_order: 4
