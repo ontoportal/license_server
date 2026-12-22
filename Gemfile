@@ -9,7 +9,7 @@ end
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 # Only the parts of Rails the app uses. The 'rails' gem would also bring
 # Active Storage and Action Cable, which it does not use (and their alerts).
-rails_version = '~> 5.2.8'
+rails_version = '~> 6.0.6'
 gem 'actionmailer', rails_version
 gem 'actionpack', rails_version
 gem 'actionview', rails_version
@@ -34,9 +34,6 @@ gem 'sass-rails', '~> 5.0'
 gem 'uglifier', '>= 1.3.0'
 # See https://github.com/rails/execjs#readme for more supported runtimes
 # gem 'therubyracer', platforms: :ruby
-
-# Use CoffeeScript for .coffee assets and views
-gem 'coffee-rails', '~> 4.2'
 
 gem 'pry'
 gem 'jquery-rails'
@@ -65,7 +62,7 @@ gem 'jbuilder', '~> 2.5'
 
 # Each client version requires one Rails version (activesupport):
 # v2.0.2 -> 5.2, v2.0.3 -> 6.0, v2.2.0 -> 6.1, v2.5.x -> 7.0, v2.7.x -> 7.2, v2.9.x -> 8.0
-gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.0.2'
+gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.0.3'
 
 
 group :development, :test do

@@ -19,6 +19,8 @@ module LicenseServer
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 5.1
+    # Rails 6 loader; the classic one is deprecated in 6.1 and removed in 7.0.
+    config.autoloader = :zeitwerk
     config.eager_load_paths << Rails.root.join('lib/util')
 
     # Settings in config/environments/* take precedence over those specified here.
