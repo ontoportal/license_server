@@ -18,9 +18,10 @@ Bundler.require(*Rails.groups)
 module LicenseServer
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 6.1
-    # Rails 8.1 behaviour (default from load_defaults 8.0); the app uses UTC.
-    config.active_support.to_time_preserves_timezone = :zone
+    config.load_defaults 8.0
+    # Keep <input type="submit"> in button_to (the 7.0 default renders <button>):
+    # the .button styles and the pages were made with it.
+    config.action_view.button_to_generates_button_tag = false
 
     # Rails 7.2 no longer reads config/secrets.yml, where the servers keep
     # secret_key_base (see MIGRATION.md). Read it here; SECRET_KEY_BASE wins.

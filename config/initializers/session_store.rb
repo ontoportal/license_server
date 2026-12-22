@@ -5,4 +5,6 @@
 # Use the database for sessions instead of the cookie-based default,
 # which shouldn't be used to store highly confidential information
 # (create the session table with "rails generate session_migration")
-LicenseServer::Application.config.session_store ActionDispatch::Session::CacheStore
+# same_site: Rack passes an empty same_site to the session cookie, and since
+# Rails 7.1 that empty value wins over cookies_same_site_protection: set it here.
+LicenseServer::Application.config.session_store ActionDispatch::Session::CacheStore, same_site: :lax
