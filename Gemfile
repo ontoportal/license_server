@@ -9,7 +9,7 @@ end
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 # Only the parts of Rails the app uses. The 'rails' gem would also bring
 # Active Storage and Action Cable, which it does not use (and their alerts).
-rails_version = '~> 7.2.2'
+rails_version = '~> 8.0.3'
 gem 'actionmailer', rails_version
 gem 'actionpack', rails_version
 gem 'actionview', rails_version
@@ -27,7 +27,7 @@ gem 'faraday', '~> 1.10'
 gem 'mysql2', '>= 0.3.18', '< 0.6.0'
 # gem "mysql2", "~> 0.4.0"
 # Use Puma as the app server
-gem 'puma', '~> 6.6'
+gem 'puma', '~> 7.2'
 # Use SCSS for stylesheets
 gem 'sass-rails', '~> 5.0'
 # Use Uglifier as compressor for JavaScript assets
@@ -43,7 +43,7 @@ gem 'rest-client'
 gem 'multi_json'
 gem 'haml'
 gem 'dalli'
-# Rails 7.2.2.1's MemCacheStore passes its options as a hash, which
+# MemCacheStore (Rails 7.2.2.1 and 8.0.3) passes its options as a hash, which
 # connection_pool 3 no longer accepts. Drop once Rails is a version that supports it.
 gem 'connection_pool', '~> 2.5'
 gem 'uuid'
@@ -63,7 +63,7 @@ gem 'turbolinks', '~> 5'
 
 # Each client version requires one Rails version (activesupport):
 # v2.0.2 -> 5.2, v2.0.3 -> 6.0, v2.2.0 -> 6.1, v2.5.x -> 7.0, v2.7.x -> 7.2, v2.9.x -> 8.0
-gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.7.1'
+gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.9.3'
 
 
 group :development, :test do
