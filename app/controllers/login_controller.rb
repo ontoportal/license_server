@@ -24,9 +24,9 @@ class LoginController < ApplicationController
     if @errors[:error]
       render action: 'index'
     else
-      logged_in_user = LinkedData::Client::Models::User.authenticate(params[:user][:username], params[:user][:password])
+      logged_in_user, error_msg = BioportalApi.authenticate(params[:user][:username], params[:user][:password])
 
-      if logged_in_user&.apikey && !logged_in_user.errors && !logged_in_user.error
+      if logged_in_user
         login(logged_in_user)
         # Back to the page that asked for the login, if it is on this server.
         # url_from returns nil for another host, so the login cannot send users
@@ -34,13 +34,6 @@ class LoginController < ApplicationController
         redirect = url_from(CGI.unescape(session.delete(:redirect).to_s))
         redirect_to redirect || licenses_path
       else
-        error_msg = "Invalid username/password combination"
-
-        if logged_in_user.errors
-          error_msg = logged_in_user.errors[0]
-        elsif logged_in_user.error
-          error_msg = logged_in_user.error
-        end
         error = OpenStruct.new login_invalid: error_msg
         dummy_error = OpenStruct.new password_invalid: ""
         @errors = Hash[:error, OpenStruct.new(user_username: error, user_password: dummy_error)]
@@ -80,7 +73,6 @@ class LoginController < ApplicationController
   def login(user)
     return unless user
     session[:user] = user
-    session[:user][:admin] = user.admin?
   end
 
   def validate(params)

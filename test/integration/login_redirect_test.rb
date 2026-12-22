@@ -5,15 +5,12 @@ require 'minitest/mock'
 # that page is on this server. The API login is stubbed.
 class LoginRedirectTest < ActionDispatch::IntegrationTest
   def user(admin: false)
-    LinkedData::Client::Models::User.new(values: {
-      username: 'jdoe', apikey: 'fake', role: admin ? ['ADMINISTRATOR'] : ['LIBRARIAN'],
-      firstName: 'Jane', lastName: 'Doe', email: 'jdoe@example.org'
-    })
+    ApiUser.new(username: 'jdoe', apikey: 'fake', roles: admin ? ['ADMINISTRATOR'] : ['LIBRARIAN'],
+                first_name: 'Jane', last_name: 'Doe', email: 'jdoe@example.org')
   end
 
   def log_in(as: user)
-    # A lambda: the client's models answer respond_to?(:call), so stub would call them.
-    LinkedData::Client::Models::User.stub(:authenticate, ->(*) { as }) do
+    BioportalApi.stub(:authenticate, [as, nil]) do
       post '/login', params: { user: { username: 'jdoe', password: 'x' } }
     end
   end
@@ -51,7 +48,7 @@ class LoginRedirectTest < ActionDispatch::IntegrationTest
 
   test 'login_as does not follow a referer from another site' do
     log_in(as: user(admin: true))
-    LinkedData::Client::HTTP.stub(:get, ->(*) { user }) do
+    BioportalApi.stub(:find_user, user) do
       get '/login_as/jdoe', headers: { 'Referer' => 'https://evil.example/x' }
     end
     assert_redirected_to '/'
