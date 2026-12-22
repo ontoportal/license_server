@@ -1,5 +1,5 @@
 # Run the test suite on every pull request and on master.
-# Ruby from .ruby-version (3.3.14), MySQL 8.
+# Ruby from .ruby-version (3.4.13), MySQL 8.
 # config/database.yml and config/secrets.yml are not in Git: the job writes
 # throwaway ones. No real key, configuration or data is used.
 name: Tests
@@ -17,7 +17,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     # Keep the image in step with .ruby-version.
-    container: ruby:3.3.14
+    container: ruby:3.4.13
     services:
       mysql:
         image: mysql:8.0
