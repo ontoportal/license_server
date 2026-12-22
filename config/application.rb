@@ -18,9 +18,7 @@ Bundler.require(*Rails.groups)
 module LicenseServer
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 5.1
-    # Rails 7.0 default; the legacy handling is deprecated (one database here).
-    config.active_record.legacy_connection_handling = false
+    config.load_defaults 6.1
     config.eager_load_paths << Rails.root.join('lib/util')
 
     # Settings in config/environments/* take precedence over those specified here.
