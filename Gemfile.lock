@@ -112,8 +112,7 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
-    excon (1.2.5)
-      logger
+    excon (1.20.0)
     execjs (2.9.0)
     faraday (1.10.6)
       faraday-em_http (~> 1.0)
@@ -164,14 +163,14 @@ GEM
       railties (>= 3.2.16)
     json (2.6.3)
     language_server-protocol (3.17.0.3)
-    listen (3.1.5)
-      rb-fsevent (~> 0.9, >= 0.9.4)
-      rb-inotify (~> 0.9, >= 0.9.7)
-      ruby_dep (~> 1.2)
+    listen (3.10.1)
+      logger
+      rb-fsevent (~> 0.10, >= 0.10.3)
+      rb-inotify (~> 0.9, >= 0.9.10)
     logger (1.7.0)
-    loofah (2.25.2)
+    loofah (2.25.3)
       crass (~> 1.0.2)
-      nokogiri (>= 1.12.0)
+      nokogiri (>= 1.19.5)
     lz4-ruby (0.3.3)
     macaddr (1.7.2)
       systemu (~> 2.6.5)
@@ -206,7 +205,7 @@ GEM
     net-ssh (7.2.0)
     netrc (0.11.0)
     nio4r (2.7.5)
-    nokogiri (1.15.7)
+    nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
     oj (3.17.8)
@@ -231,9 +230,9 @@ GEM
       activesupport (>= 5.0.0)
       minitest
       nokogiri (>= 1.6)
-    rails-html-sanitizer (1.6.0)
-      loofah (~> 2.21)
-      nokogiri (~> 1.14)
+    rails-html-sanitizer (1.7.2)
+      loofah (~> 2.25, >= 2.25.3)
+      nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
     railties (7.0.8)
       actionpack (= 7.0.8)
       activesupport (= 7.0.8)
@@ -270,7 +269,6 @@ GEM
     ruby-progressbar (1.13.0)
     ruby-xxHash (0.4.0.2)
     ruby2_keywords (0.0.5)
-    ruby_dep (1.5.0)
     rubyzip (2.3.2)
     sass (3.7.4)
       sass-listen (~> 4.0.0)
@@ -361,7 +359,7 @@ DEPENDENCIES
   jbuilder (~> 2.5)
   jquery-rails
   jquery-ui-rails
-  listen (>= 3.0.5, < 3.2)
+  listen (~> 3.3)
   multi_json
   mysql2 (>= 0.3.18, < 0.6.0)
   ontologies_api_client!
