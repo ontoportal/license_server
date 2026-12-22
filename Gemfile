@@ -41,6 +41,10 @@ gem 'jquery-ui-rails'
 gem 'bootstrap', '~> 4.1.0'
 gem 'rest-client'
 gem 'multi_json'
+# No longer default gems from Ruby 3.4 (csv) or 3.5 (ostruct). The app uses
+# OpenStruct, and lib/tasks/batch.rake loads csv for every rake task.
+gem 'csv'
+gem 'ostruct'
 gem 'haml'
 gem 'dalli'
 # MemCacheStore (Rails 7.2.2.1 and 8.0.3) passes its options as a hash, which
@@ -67,6 +71,8 @@ gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2
 
 
 group :development, :test do
+  # Rails 8.0.3 predates minitest 6; 5.25+ no longer needs mutex_m (Ruby 3.4).
+  gem 'minitest', '~> 5.25'
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
   gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]
   # Adds support for Capybara system testing and selenium driver
@@ -90,9 +96,6 @@ group :development do
   # Access an IRB console on exception pages or by using <%= console %> anywhere in the code.
   gem 'listen', '~> 3.3'
   gem 'web-console', '>= 3.3.0'
-  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
-  gem 'spring'
-  gem 'spring-watcher-listen', '~> 2.0.0'
   # security checks
   gem 'brakeman', require: false
   gem 'rubocop', require: false
