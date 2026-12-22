@@ -38,7 +38,7 @@ jobs:
       - name: Install system packages
         run: |
           apt-get update -qq
-          # nodejs: JavaScript runtime required by execjs (uglifier)
+          # nodejs: JavaScript runtime required by execjs (terser)
           apt-get install -y -qq nodejs default-libmysqlclient-dev > /dev/null
 
       - name: Cache gems
@@ -70,3 +70,14 @@ jobs:
 
       - name: Run tests
         run: bundle exec rails test
+
+      # Deploys run assets:precompile in production mode, which minifies the
+      # JavaScript (terser); development mode does not, so check it here.
+      - name: Precompile assets in production mode
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE_DUMMY: "1"
+          DATABASE_URL: mysql2://ci:ci@127.0.0.1/none
+        run: |
+          cp config/license_server_config.rb.sample config/license_server_config_production.rb
+          bundle exec rails assets:precompile
