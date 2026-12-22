@@ -7,7 +7,17 @@ end
 
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 5.2.8'
+# Only the parts of Rails the app uses. The 'rails' gem would also bring
+# Active Storage and Action Cable, which it does not use (and their alerts).
+rails_version = '~> 5.2.8'
+gem 'actionmailer', rails_version
+gem 'actionpack', rails_version
+gem 'actionview', rails_version
+gem 'activemodel', rails_version
+gem 'activerecord', rails_version
+gem 'activesupport', rails_version
+gem 'railties', rails_version
+gem 'sprockets-rails'
 # Use mysql as the database for Active Record
 
 # ontologies_api_client up to v2.2.x uses Faraday 1 (faraday.adapter :excon
