@@ -8,23 +8,14 @@ $BP_UI_URL = "https://bioportal.bioontology.org"
 # BioPortal REST URL
 $BP_REST_URL = "https://data.bioontology.org"
 
+# Used for the API calls: login and finding the user to email (lib/util/bioportal_api.rb)
 $API_KEY = "your_bp_apikey"
-
-# The PURL URL is generated using this prefix + the abbreviation for an ontology.
-$PURL_PREFIX = "http://purl.bioontology.org/ontology"
 
 $PRIVATE_KEY_FILE = 'path_to_private_key_file'
 $PUBLIC_KEY_FILE = 'path_to_public_key_file'
 
 $LICENSE_VALIDITY_MONTHS = 12
 $LEGACY_APPLIANCE_ID = "legacy-appliance-id"
-
-# Enable client request caching
-$CLIENT_REQUEST_CACHING = false
-
-# Enable debugging of API Ruby client
-$DEBUG_RUBY_CLIENT = false
-$DEBUG_RUBY_CLIENT_KEYS = []
 
 # CRON schedule for "license is about to expire" notifications
 # default: daily at 10:30am

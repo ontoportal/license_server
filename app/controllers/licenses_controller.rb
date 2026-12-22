@@ -19,13 +19,8 @@ class LicensesController < ApplicationController
     @license = License.new
 
     unless helpers.current_user_admin?
-      unless session[:user].firstName.strip.empty?
-        @license.first_name = session[:user].firstName.strip
-      end
-
-      unless session[:user].lastName.strip.empty?
-        @license.last_name = session[:user].lastName.strip
-      end
+      @license.first_name = session[:user].first_name.to_s.strip.presence
+      @license.last_name = session[:user].last_name.to_s.strip.presence
     end
   end
 

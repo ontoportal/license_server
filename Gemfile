@@ -20,10 +20,6 @@ gem 'railties', rails_version
 gem 'sprockets-rails'
 # Use mysql as the database for Active Record
 
-# Faraday 1 is kept for now. Since v2.2.0 the client declares faraday-excon and
-# faraday-multipart, so Faraday 2 should work: to try as a separate step.
-gem 'faraday', '~> 1.10'
-
 gem 'mysql2', '>= 0.3.18', '< 0.6.0'
 # gem "mysql2", "~> 0.4.0"
 # Use Puma as the app server
@@ -38,7 +34,6 @@ gem 'uglifier', '>= 1.3.0'
 gem 'pry'
 gem 'jquery-rails'
 gem 'bootstrap', '~> 4.6.2'
-gem 'multi_json'
 # No longer default gems from Ruby 3.4 (csv) or 3.5 (ostruct). The app uses
 # OpenStruct, and lib/tasks/batch.rake loads csv for every rake task.
 gem 'csv'
@@ -63,14 +58,13 @@ gem 'turbolinks', '~> 5'
 # Use ActiveModel has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 
-# Each client version requires one Rails version (activesupport):
-# v2.0.2 -> 5.2, v2.0.3 -> 6.0, v2.2.0 -> 6.1, v2.5.x -> 7.0, v2.7.x -> 7.2, v2.9.x -> 8.0
-gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.9.3'
 
 
 group :development, :test do
   # Rails 8.0.3 predates minitest 6; 5.25+ no longer needs mutex_m (Ruby 3.4).
   gem 'minitest', '~> 5.25'
+  # Fakes the BioPortal API in tests (test/lib/bioportal_api_test.rb).
+  gem 'webmock'
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
   gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]
 end

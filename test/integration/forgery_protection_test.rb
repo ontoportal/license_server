@@ -10,14 +10,11 @@ class ForgeryProtectionTest < ActionDispatch::IntegrationTest
   end
 
   def log_in_as_admin
-    admin = LinkedData::Client::Models::User.new(values: {
-      username: 'admin', apikey: 'fake', role: ['ADMINISTRATOR'],
-      firstName: 'Ada', lastName: 'Admin', email: 'admin@example.org'
-    })
+    admin = ApiUser.new(username: 'admin', apikey: 'fake', roles: ['ADMINISTRATOR'],
+                        first_name: 'Ada', last_name: 'Admin', email: 'admin@example.org')
     get '/login'
     token = css_select('#login_form input[name="authenticity_token"]').first['value']
-    # A lambda: the client's models answer respond_to?(:call), so stub would call them.
-    LinkedData::Client::Models::User.stub(:authenticate, ->(*) { admin }) do
+    BioportalApi.stub(:authenticate, [admin, nil]) do
       post '/login', params: { authenticity_token: token, user: { username: 'admin', password: 'x' } }
     end
     assert_redirected_to '/licenses'
@@ -37,9 +34,7 @@ class ForgeryProtectionTest < ActionDispatch::IntegrationTest
   test 'a login posted with the token from the form reaches the API' do
     get '/login'
     token = css_select('#login_form input[name="authenticity_token"]').first['value']
-    reply = OpenStruct.new(errors: ['Invalid credentials'], error: nil)
-
-    LinkedData::Client::Models::User.stub(:authenticate, reply) do
+    BioportalApi.stub(:authenticate, [nil, 'Invalid credentials']) do
       post '/login', params: { authenticity_token: token, user: { username: 'jdoe', password: 'wrong' } }
     end
     assert_response :success
@@ -48,7 +43,7 @@ class ForgeryProtectionTest < ActionDispatch::IntegrationTest
 
   test 'a login posted without a valid token goes back to the login page' do
     fail_auth = ->(*) { flunk 'the API should not be called' }
-    LinkedData::Client::Models::User.stub(:authenticate, fail_auth) do
+    BioportalApi.stub(:authenticate, fail_auth) do
       post '/login', params: { authenticity_token: 'forged', user: { username: 'jdoe', password: 'x' } }
     end
     assert_redirected_to '/login'
