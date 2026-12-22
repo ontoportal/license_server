@@ -28,7 +28,7 @@ Moving the server elsewhere does not change this: it still needs the BioPortal A
 ## Steps
 
 1. **Prepare the new server.** Deploy the tag `pre-upgrade`: the code NCBO runs (Ruby 2.7.8, Rails 5.1.7). `master` is being upgraded; deploy it after the move, not during it. Also MySQL, a web server (Passenger or Puma), and the email setup below.
-2. **Get the private files from NCBO** through a secure channel, never through GitHub or email: `private.pem`, the configuration files above, and the database name and user.
+2. **Get the private files from NCBO** through a secure channel: `private.pem`, the configuration files above, and the database name and user.
 3. **Check the key pair.** The public key derived from the private key must be identical to the one in this repository:
 
    ```bash
