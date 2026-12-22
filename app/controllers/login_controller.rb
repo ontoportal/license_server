@@ -28,14 +28,11 @@ class LoginController < ApplicationController
 
       if logged_in_user&.apikey && !logged_in_user.errors && !logged_in_user.error
         login(logged_in_user)
-        redirect = licenses_path
-
-        if session[:redirect]
-          redirect = CGI.unescape(session[:redirect])
-          session.delete(:redirect)
-        end
-
-        redirect_to redirect
+        # Back to the page that asked for the login, if it is on this server.
+        # url_from returns nil for another host, so the login cannot send users
+        # to another site (and raise_on_open_redirects does not raise).
+        redirect = url_from(CGI.unescape(session.delete(:redirect).to_s))
+        redirect_to redirect || licenses_path
       else
         error_msg = "Invalid username/password combination"
 
@@ -68,7 +65,7 @@ class LoginController < ApplicationController
       session[:user].apikey = session[:admin_user].apikey
     end
 
-    redirect_to request.referer rescue redirect_to "/"
+    redirect_back_or_to '/'
   end
 
   # logs out a user
