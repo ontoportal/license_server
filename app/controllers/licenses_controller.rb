@@ -3,7 +3,6 @@ require 'base64'
 require 'uuid'
 
 class LicensesController < ApplicationController
-  skip_before_action :verify_authenticity_token
   layout 'main'
   before_action :check_access
   before_action :check_license_exists
