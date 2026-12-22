@@ -19,6 +19,8 @@ module LicenseServer
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 6.1
+    # Rails 8.1 behaviour (default from load_defaults 8.0); the app uses UTC.
+    config.active_support.to_time_preserves_timezone = :zone
 
     # Rails 7.2 no longer reads config/secrets.yml, where the servers keep
     # secret_key_base (see MIGRATION.md). Read it here; SECRET_KEY_BASE wins.
