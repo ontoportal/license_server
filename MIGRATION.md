@@ -27,7 +27,7 @@ Moving the server elsewhere does not change this: it still needs the BioPortal A
 
 ## Steps
 
-1. **Prepare the new server.** Ruby 2.7.8 (`.ruby-version`), Rails 5.1.7, MySQL, a web server (Passenger or Puma), and an SMTP account. Ruby 2.7 and Rails 5.1 are no longer supported: upgrade them after the move, not during it.
+1. **Prepare the new server.** Deploy the tag `pre-upgrade`: the code NCBO runs (Ruby 2.7.8, Rails 5.1.7). `master` is being upgraded; deploy it after the move, not during it. Also MySQL, a web server (Passenger or Puma), and the email setup below.
 2. **Get the private files from NCBO** through a secure channel, never through GitHub or email: `private.pem`, the configuration files above, and the database name and user.
 3. **Check the key pair.** The public key derived from the private key must be identical to the one in this repository:
 
@@ -56,10 +56,33 @@ Moving the server elsewhere does not change this: it still needs the BioPortal A
    ```
 
    The last line must print `<appliance ID>;<organisation>;<end date>`.
-7. **Test on a temporary address:** log in, approve a test request, and load the new key in a test appliance.
+7. **Test on a temporary address:** log in, approve a test request, and load the new key in a test appliance. Check that each email arrives and that a reply reaches the administrators (see [Email](#email)).
 8. **Install the daily job:** `RAILS_ENV=production bundle exec whenever --update-crontab --set environment=production`. Remove it from the old server, or users will get two reminders.
 9. **Switch `license.ontoportal.org`** to the new server and renew its TLS certificate.
 10. **Keep the old server read-only** for a few weeks, then delete the database and the private key there.
+
+## Email
+
+The server sends five emails: request received (to the user), new request (to the administrators), approval with the license key, request needing more information, and the expiry reminder from the daily job. The production setup, as described by NCBO in [ncbo/license_server#39](https://github.com/ncbo/license_server/issues/39):
+
+| Setting (`license_server_config.rb`) | Today | Role |
+|---|---|---|
+| `$ADMIN_EMAIL` | `admin@ontoportal.org` | Receives every new request |
+| `$EMAIL_SENDER` | `admin@ontoportal.org` | Sender of all emails: users' replies go there |
+| `$SUPPORT_EMAIL` | `admin@bioontology.org` | Contact given to users whose request needs more information |
+| `ActionMailer::Base.smtp_settings` | `smtp-unencrypted.stanford.edu:25` | Outgoing mail, Stanford infrastructure |
+
+Mail for `ontoportal.org` is received by Cloudflare (MX records), and `admin@ontoportal.org` reaches the Stanford mailing list `admin-ontoportal`. The appliances also tell their administrators to write to `support@ontoportal.org` about licenses (`ontoportal_web_ui` locales).
+
+To move:
+
+1. **Choose who receives license mail** on the new side: a shared mailbox or a list for the people who approve licenses. It replaces `admin-ontoportal` for new requests and for users' replies.
+2. **Point `admin@ontoportal.org` to it** in Cloudflare Email Routing, or set `$ADMIN_EMAIL` to the new address. Keeping `admin@ontoportal.org` as the sender avoids changing what users see.
+3. **Get an SMTP account** for the new server and set `smtp_settings`.
+4. **Allow the new SMTP server to send for `ontoportal.org`:** add it to the SPF record (today it lists Stanford's servers) and set up DKIM. Without this, emails, including the ones carrying license keys, may land in spam.
+5. **Replace `admin@bioontology.org`** in `$SUPPORT_EMAIL` with an address the new team reads.
+6. **Test** at step 7 of the move: each of the five emails, and a reply to one of them.
+7. **Then** NCBO can retire `admin-ontoportal` and its forwarding rules, once nothing else depends on it.
 
 ## Personal data
 
@@ -73,5 +96,6 @@ The license server was built for the Virtual Appliance: the key is checked again
 
 - Who sends the private key, the configuration files and the database dump, and how?
 - Will NCBO keep providing a BioPortal API key with administrator rights for logins and emails?
-- Who manages the `ontoportal.org` DNS on Cloudflare?
+- Who manages the `ontoportal.org` DNS and Email Routing on Cloudflare?
+- Does `admin-ontoportal` receive mail from anything other than the license server (see [#39](https://github.com/ncbo/license_server/issues/39))?
 - Is the CSV of the first import (`data/ncbo_virtual_appliance_data.csv`, not in Git) still needed, or is it all in the database?
