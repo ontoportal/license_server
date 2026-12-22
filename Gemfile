@@ -29,7 +29,7 @@ gem 'mysql2', '>= 0.3.18', '< 0.6.0'
 # Use Puma as the app server
 gem 'puma', '~> 7.2'
 # Use SCSS for stylesheets
-gem 'sass-rails', '~> 5.0'
+gem 'sass-rails', '~> 6.0'
 # Use Uglifier as compressor for JavaScript assets
 gem 'uglifier', '>= 1.3.0'
 # See https://github.com/rails/execjs#readme for more supported runtimes
@@ -37,8 +37,7 @@ gem 'uglifier', '>= 1.3.0'
 
 gem 'pry'
 gem 'jquery-rails'
-gem 'jquery-ui-rails'
-gem 'bootstrap', '~> 4.1.0'
+gem 'bootstrap', '~> 4.6.2'
 gem 'rest-client'
 gem 'multi_json'
 # No longer default gems from Ruby 3.4 (csv) or 3.5 (ostruct). The app uses
