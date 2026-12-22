@@ -9,7 +9,7 @@ end
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 # Only the parts of Rails the app uses. The 'rails' gem would also bring
 # Active Storage and Action Cable, which it does not use (and their alerts).
-rails_version = '~> 6.1.7'
+rails_version = '~> 7.0.8'
 gem 'actionmailer', rails_version
 gem 'actionpack', rails_version
 gem 'actionview', rails_version
@@ -62,7 +62,7 @@ gem 'jbuilder', '~> 2.5'
 
 # Each client version requires one Rails version (activesupport):
 # v2.0.2 -> 5.2, v2.0.3 -> 6.0, v2.2.0 -> 6.1, v2.5.x -> 7.0, v2.7.x -> 7.2, v2.9.x -> 8.0
-gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.2.4'
+gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.5.2'
 
 
 group :development, :test do
