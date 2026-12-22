@@ -38,7 +38,6 @@ gem 'uglifier', '>= 1.3.0'
 gem 'pry'
 gem 'jquery-rails'
 gem 'bootstrap', '~> 4.6.2'
-gem 'rest-client'
 gem 'multi_json'
 # No longer default gems from Ruby 3.4 (csv) or 3.5 (ostruct). The app uses
 # OpenStruct, and lib/tasks/batch.rake loads csv for every rake task.
@@ -74,9 +73,6 @@ group :development, :test do
   gem 'minitest', '~> 5.25'
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
   gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]
-  # Adds support for Capybara system testing and selenium driver
-  gem 'capybara', '>= 2.15'
-  gem 'selenium-webdriver'
 end
 
 # deployment group for jenkins/capistrano deployments
