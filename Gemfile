@@ -9,7 +9,7 @@ end
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 # Only the parts of Rails the app uses. The 'rails' gem would also bring
 # Active Storage and Action Cable, which it does not use (and their alerts).
-rails_version = '~> 6.0.6'
+rails_version = '~> 6.1.7'
 gem 'actionmailer', rails_version
 gem 'actionpack', rails_version
 gem 'actionview', rails_version
@@ -20,8 +20,8 @@ gem 'railties', rails_version
 gem 'sprockets-rails'
 # Use mysql as the database for Active Record
 
-# ontologies_api_client up to v2.2.x uses Faraday 1 (faraday.adapter :excon
-# without the faraday-excon gem): keep this pin until the client moves to Faraday 2
+# Faraday 1 is kept for now. Since v2.2.0 the client declares faraday-excon and
+# faraday-multipart, so Faraday 2 should work: to try as a separate step.
 gem 'faraday', '~> 1.10'
 
 gem 'mysql2', '>= 0.3.18', '< 0.6.0'
@@ -62,7 +62,7 @@ gem 'jbuilder', '~> 2.5'
 
 # Each client version requires one Rails version (activesupport):
 # v2.0.2 -> 5.2, v2.0.3 -> 6.0, v2.2.0 -> 6.1, v2.5.x -> 7.0, v2.7.x -> 7.2, v2.9.x -> 8.0
-gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.0.3'
+gem 'ontologies_api_client', github: 'ncbo/ontologies_api_ruby_client', tag: 'v2.2.4'
 
 
 group :development, :test do
