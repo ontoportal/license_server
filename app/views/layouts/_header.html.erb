@@ -5,6 +5,7 @@
 
 	<!-- Force IE to use latest rendering engine -->
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+	<%= csrf_meta_tags %>
 
 	<title><%if @title.nil?%><%=$ORG_SITE%><%else%><%="#{@title} | #{$ORG_SITE}"%><%end%></title>
 

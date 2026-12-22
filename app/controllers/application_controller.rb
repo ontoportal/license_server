@@ -4,6 +4,13 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
   before_action :set_global_thread_values
 
+  # A form posted without a valid token (an expired session, or another site)
+  # goes back to the login page, as an expired session did before.
+  rescue_from ActionController::InvalidAuthenticityToken do
+    logger.warn "Invalid authenticity token: #{request.method} #{request.path}"
+    redirect_to controller: '/login', action: 'index'
+  end
+
   def set_global_thread_values
     Thread.current[:session] = session
     Thread.current[:request] = request
