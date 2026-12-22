@@ -19,6 +19,15 @@ module LicenseServer
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 6.1
+
+    # Rails 7.2 no longer reads config/secrets.yml, where the servers keep
+    # secret_key_base (see MIGRATION.md). Read it here; SECRET_KEY_BASE wins.
+    secrets_file = File.expand_path('secrets.yml', __dir__)
+    if ENV['SECRET_KEY_BASE'].to_s.empty? && File.exist?(secrets_file)
+      secrets = YAML.safe_load(ERB.new(File.read(secrets_file)).result, aliases: true) || {}
+      key = secrets.dig(Rails.env, 'secret_key_base')
+      config.secret_key_base = key if key.present?
+    end
     config.eager_load_paths << Rails.root.join('lib/util')
 
     # Settings in config/environments/* take precedence over those specified here.
