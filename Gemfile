@@ -9,7 +9,7 @@ end
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 # Only the parts of Rails the app uses. The 'rails' gem would also bring
 # Active Storage and Action Cable, which it does not use (and their alerts).
-rails_version = '~> 8.0.3'
+rails_version = '~> 8.0.5', '>= 8.0.5.2'
 gem 'actionmailer', rails_version
 gem 'actionpack', rails_version
 gem 'actionview', rails_version
@@ -40,9 +40,6 @@ gem 'csv'
 gem 'ostruct'
 gem 'haml'
 gem 'dalli'
-# MemCacheStore (Rails 7.2.2.1 and 8.0.3) passes its options as a hash, which
-# connection_pool 3 no longer accepts. Drop once Rails is a version that supports it.
-gem 'connection_pool', '~> 2.5'
 gem 'uuid'
 gem 'chroma'
 gem 'ruby-xxHash'
@@ -61,7 +58,7 @@ gem 'turbolinks', '~> 5'
 
 
 group :development, :test do
-  # Rails 8.0.3 predates minitest 6; 5.25+ no longer needs mutex_m (Ruby 3.4).
+  # Rails 8.0 runs its tests on minitest 5; 5.25+ no longer needs mutex_m (Ruby 3.4).
   gem 'minitest', '~> 5.25'
   # Fakes the BioPortal API in tests (test/lib/bioportal_api_test.rb).
   gem 'webmock'
