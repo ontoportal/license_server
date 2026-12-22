@@ -18,6 +18,7 @@ gem 'activerecord', rails_version
 gem 'activesupport', rails_version
 gem 'railties', rails_version
 gem 'sprockets-rails'
+gem 'sprockets', '~> 4.2'
 # Use mysql as the database for Active Record
 
 gem 'mysql2', '>= 0.3.18', '< 0.6.0'
