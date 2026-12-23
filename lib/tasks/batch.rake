@@ -12,11 +12,23 @@ namespace :batch do
     cutoff_date = (Date.today + $LICENCE_TO_EXPIRE_NUM_DAYS_ADVANCE).strftime('%Y-%m-%d')
     licenses = License.latest_licenses(License.approval_statuses[:approved], "expiration_reminder_sent = false", "valid_date >= '#{today}'", "valid_date <= '#{cutoff_date}'")
 
+    not_checked = []
+
     licenses.each do |license|
-      mail_user = find_user_by_bp_username(license.bp_username)
+      begin
+        mail_user = find_user_by_bp_username(license.bp_username)
+      rescue BioportalApi::Unavailable
+        # Leave expiration_reminder_sent as it is: the next run tries again.
+        not_checked << license.id
+        next
+      end
       NotifierMailer.with(user: mail_user, license: license).license_to_expire.deliver_now if mail_user
       license.expiration_reminder_sent = true
       license.save
+    end
+
+    if not_checked.any?
+      abort "Reminders not sent, the BioPortal API is not responding (license IDs: #{not_checked.join(', ')}). The next run will try again."
     end
   end
 

@@ -46,14 +46,27 @@ class BioportalApiTest < ActiveSupport::TestCase
     assert_match(/not responding/, BioportalApi.authenticate('jdoe', 'secret').last)
   end
 
-  test 'find_user returns the user, or nil' do
+  test 'find_user returns the user, or nil if there is none' do
     stub_request(:get, "#{$BP_REST_URL}/users/jdoe").to_return(status: 200, body: user_json.to_json)
     stub_request(:get, "#{$BP_REST_URL}/users/nobody").to_return(status: 404, body: { errors: ['not found'] }.to_json)
-    stub_request(:get, "#{$BP_REST_URL}/users/down").to_raise(SocketError)
 
     assert_equal 'jdoe@example.org', BioportalApi.find_user('jdoe').email
     assert_nil BioportalApi.find_user('nobody')
-    assert_nil BioportalApi.find_user('down')
+  end
+
+  test 'find_user raises when the API cannot tell whether the user exists' do
+    url = "#{$BP_REST_URL}/users/jdoe"
+    unusable = {
+      'network error' => ->(s) { s.to_raise(SocketError) },
+      'timeout' => ->(s) { s.to_timeout },
+      '502' => ->(s) { s.to_return(status: 502, body: '<html>Bad Gateway</html>') },
+      'refused API key' => ->(s) { s.to_return(status: 401, body: { errors: ['Invalid API key'] }.to_json) },
+      '200 without a user' => ->(s) { s.to_return(status: 200, body: '<html>Maintenance</html>') }
+    }
+    unusable.each do |name, reply|
+      reply.call(stub_request(:get, url))
+      assert_raises(BioportalApi::Unavailable, name) { BioportalApi.find_user('jdoe') }
+    end
   end
 
   test 'find_user escapes the username in the URL' do

@@ -9,6 +9,9 @@ module BioportalApi
   NETWORK_ERRORS = [Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError,
                     OpenSSL::SSL::SSLError, EOFError].freeze
 
+  # The API gave no usable answer, so nothing can be said about the user.
+  class Unavailable < StandardError; end
+
   module_function
 
   # Checks a username and password. Returns [ApiUser, nil] on success, or
@@ -25,13 +28,17 @@ module BioportalApi
     end
   end
 
-  # The user with this username, or nil if the API does not return one
-  # (unknown user, or the API is not responding: both are logged).
+  # The user with this username, or nil if the API says there is none (404).
+  # Raises Unavailable for anything else (network error, 5xx, refused API key…):
+  # an outage must not be taken for a user who no longer exists.
   def find_user(username)
     status, body = request(Net::HTTP::Get, "/users/#{ERB::Util.url_encode(username)}")
     return ApiUser.from_api(body) if status == 200 && body.is_a?(Hash) && body['username']
 
-    Rails.logger.warn "BioportalApi.find_user(#{username}): HTTP #{status} #{error_message(body)}"
+    message = "BioportalApi.find_user(#{username}): HTTP #{status} #{error_message(body)}".strip
+    Rails.logger.warn message
+    raise Unavailable, message unless status == 404
+
     nil
   end
 

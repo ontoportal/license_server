@@ -3,6 +3,8 @@ require 'base64'
 require 'uuid'
 
 class LicensesController < ApplicationController
+  NOT_NOTIFIED = 'the user has not been notified: the BioPortal service is not responding.'.freeze
+
   layout 'main'
   before_action :check_access
   before_action :check_license_exists
@@ -58,10 +60,12 @@ class LicensesController < ApplicationController
     license.valid_date = nil
     license.license_key = nil
     license.save
-    mail_user = helpers.find_user_by_bp_username(license.bp_username)
     success = "License with ID: #{license.id} has been disapproved"
+    mail_user, unavailable = find_user_to_email(license)
 
-    if mail_user
+    if unavailable
+      flash[:error] = "#{success}, but #{NOT_NOTIFIED} To send the email, disapprove it again later."
+    elsif mail_user
       # notify user of application disapproved
       NotifierMailer.with(user: mail_user, license: license).license_request_disapproved.deliver_now
       flash[:success] = "#{success}. The user has been notified. Please contact them at #{mail_user.email} with additional detail."
@@ -86,7 +90,8 @@ class LicensesController < ApplicationController
     else
       success = "New #{license_id_msg(@license)} has been successfully created."
       error = ''
-      mail_user = helpers.current_user_admin? ? helpers.find_user_by_bp_username(@license.bp_username) : session[:user]
+      # @bp_user: found by validate
+      mail_user = helpers.current_user_admin? ? @bp_user : session[:user]
       # notify user of application received, but only if it's not yet approved,
       # which can happen when an admin creates an application for someone else
       NotifierMailer.with(user: mail_user, license: @license).license_request_submitted.deliver_now unless @license.approval_status == License.approval_statuses[:approved]
@@ -165,15 +170,25 @@ class LicensesController < ApplicationController
       license.license_key = lic_key
     end
     license.save
-    mail_user = helpers.find_user_by_bp_username(license.bp_username)
+    mail_user, unavailable = find_user_to_email(license)
 
-    if mail_user
+    if unavailable
+      error = "License with ID: #{license.id} has been approved, but #{NOT_NOTIFIED} To send the email, approve it again later."
+    elsif mail_user
       # notify user of application approved
       NotifierMailer.with(user: mail_user, license: license).license_request_approved.deliver_now
     else
       error = "License with ID: #{license.id} has been approved, but the user #{license.bp_username} no longer exists in our system."
     end
     error
+  end
+
+  # [user, unavailable]: the license's user, or nil if there is none or the API
+  # cannot tell (unavailable is then true).
+  def find_user_to_email(license)
+    [helpers.find_user_by_bp_username(license.bp_username), false]
+  rescue BioportalApi::Unavailable
+    [nil, true]
   end
 
   def save_license_from_params()
@@ -248,10 +263,15 @@ class LicensesController < ApplicationController
       err_hash[:license_appliance_id] = error
     end
 
-    bp_user = helpers.find_user_by_bp_username(params[:bp_username])
+    begin
+      @bp_user = helpers.find_user_by_bp_username(params[:bp_username])
 
-    unless bp_user
-      error = OpenStruct.new username_invalid: "#{params[:bp_username]} is not a valid BioPortal user"
+      unless @bp_user
+        error = OpenStruct.new username_invalid: "#{params[:bp_username]} is not a valid BioPortal user"
+        err_hash[:license_bp_username] = error
+      end
+    rescue BioportalApi::Unavailable
+      error = OpenStruct.new username_not_checked: "The license has not been saved: the BioPortal service is not responding. Please try again later."
       err_hash[:license_bp_username] = error
     end
 
