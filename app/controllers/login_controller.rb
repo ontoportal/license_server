@@ -59,6 +59,9 @@ class LoginController < ApplicationController
     end
 
     redirect_back_or_to '/'
+  rescue BioportalApi::Unavailable
+    flash[:error] = 'The BioPortal service is not responding. Please try again later.'
+    redirect_to licenses_path
   end
 
   # logs out a user
